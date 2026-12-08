@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${DB_NAME:-transfers}
+      POSTGRES_USER: ${DB_USER:-transfers_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-change-me}
+    volumes:
+      # Init scripts only run when the data volume is initialized on first start
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-transfers_user} -d ${DB_NAME:-transfers}"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-transfers}
+      DB_USER: ${DB_USER:-transfers_user}
+      DB_PASSWORD: ${DB_PASSWORD:-change-me}
+    ports:
+      - "8080:8080"
