@@ -142,8 +142,6 @@ class TransferServiceTest {
 
     @Test
     void listForCustomerRejectsInvalidStatus() {
-        when(customers.exists(1L)).thenReturn(true);
-
         assertThatThrownBy(() -> service.listForCustomer(1L, "NOPE"))
                 .isInstanceOf(InvalidTransferException.class);
     }
