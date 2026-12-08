@@ -22,3 +22,7 @@ dist/
 # Logs & temp
 *.log
 *.tmp
+
+# Build outputs
+target/
+.next/
