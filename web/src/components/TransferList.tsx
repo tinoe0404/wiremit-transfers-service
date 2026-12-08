@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
-  ApiError,
   cancelTransfer,
+  errorMessage,
   listTransfers,
   type Transfer,
   type TransferStatus,
@@ -50,9 +50,7 @@ export function TransferList({ customerId, refreshKey }: TransferListProps) {
       } catch (err) {
         setTransfers([]);
         setError(
-          err instanceof ApiError
-            ? err.message
-            : "Something went wrong while loading transfers.",
+          errorMessage(err, "Something went wrong while loading transfers."),
         );
       } finally {
         setLoading(false);
@@ -73,9 +71,7 @@ export function TransferList({ customerId, refreshKey }: TransferListProps) {
         if (!active) return;
         setTransfers([]);
         setError(
-          err instanceof ApiError
-            ? err.message
-            : "Something went wrong while loading transfers.",
+          errorMessage(err, "Something went wrong while loading transfers."),
         );
       });
     return () => {
@@ -96,9 +92,7 @@ export function TransferList({ customerId, refreshKey }: TransferListProps) {
       await load(Number(customerIdInput), statusFilter);
     } catch (err) {
       setError(
-        err instanceof ApiError
-          ? err.message
-          : "Something went wrong while cancelling the transfer.",
+        errorMessage(err, "Something went wrong while cancelling the transfer."),
       );
     } finally {
       setCancellingId(null);

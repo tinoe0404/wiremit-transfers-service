@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { ApiError, createTransfer, type Transfer } from "@/lib/api";
+import { errorMessage, createTransfer, type Transfer } from "@/lib/api";
 import { StatusBadge } from "./StatusBadge";
 
 interface CreateTransferFormProps {
@@ -32,9 +32,7 @@ export function CreateTransferForm({ onCreated }: CreateTransferFormProps) {
     } catch (err) {
       setCreated(null);
       setError(
-        err instanceof ApiError
-          ? err.message
-          : "Something went wrong while creating the transfer.",
+        errorMessage(err, "Something went wrong while creating the transfer."),
       );
     } finally {
       setSubmitting(false);

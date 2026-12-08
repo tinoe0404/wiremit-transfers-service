@@ -21,6 +21,10 @@ export class ApiError extends Error {
   }
 }
 
+export function errorMessage(err: unknown, fallback: string): string {
+  return err instanceof ApiError ? err.message : fallback;
+}
+
 async function parseErrorMessage(res: Response): Promise<string> {
   const fallback = `Something went wrong (HTTP ${res.status})`;
   try {
