@@ -69,6 +69,24 @@ cd backend && ./mvnw verify
 docker compose exec -T db psql -U transfers_user -d transfers < db/queries.sql
 ```
 
+## Web UI (optional)
+
+A small Next.js page in `web/` that shows the API health status, a form to create a transfer (displaying the API-returned amount, fee, total, and status), and a customer transfer table with status filtering and cancellation for `PENDING` rows. It uses only the five brief endpoints through a Next.js rewrite proxy (`/api/*`), so there is no CORS or backend change.
+
+Start the API first:
+
+```sh
+docker compose up --build
+```
+
+In another terminal:
+
+```sh
+cd web && cp .env.example .env.local && npm install && npm run dev
+```
+
+Then open `http://localhost:3000`.
+
 ## Assumptions
 
 - **A1.** "This month" is the current calendar month, and the total counts PENDING and PAID only.
@@ -92,7 +110,6 @@ docker compose exec -T db psql -U transfers_user -d transfers < db/queries.sql
 
 ## What I did not finish
 
-- The optional web page was not built.
 - There is no authentication.
 
 ## What I would do next
