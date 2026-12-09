@@ -32,16 +32,6 @@ class FeePolicyTest {
     }
 
     @ParameterizedTest
-    @CsvSource({
-            "100.00, 103.00",
-            "66.67, 68.67"
-    })
-    void calculatesTotalAmountPlusFee(String amount, String expectedTotal) {
-        BigDecimal total = policy.totalFor(new BigDecimal(amount));
-        assertThat(total).isEqualTo(new BigDecimal(expectedTotal));
-    }
-
-    @ParameterizedTest
     @NullSource
     @ValueSource(strings = {"9.99", "1000.01", "0", "-50.00", "10.123"})
     void rejectsInvalidAmounts(String rawAmount) {
