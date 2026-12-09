@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import {
   cancelTransfer,
   errorMessage,
@@ -24,21 +24,28 @@ const STATUS_OPTIONS: Array<"" | TransferStatus> = [
 ];
 
 export function TransferList({ customerId, refreshKey }: TransferListProps) {
-  const [prevCustomerId, setPrevCustomerId] = useState(customerId);
+  const [prevProps, setPrevProps] = useState({ customerId, refreshKey });
+  const [loadedCustomerId, setLoadedCustomerId] = useState(customerId);
   const [customerIdInput, setCustomerIdInput] = useState(String(customerId));
   const [statusFilter, setStatusFilter] = useState<"" | TransferStatus>("");
   const [transfers, setTransfers] = useState<Transfer[]>([]);
   const [loading, setLoading] = useState(false);
   const [cancellingId, setCancellingId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const requestIdRef = useRef(0);
 
-  if (prevCustomerId !== customerId) {
-    setPrevCustomerId(customerId);
+  if (
+    prevProps.customerId !== customerId ||
+    prevProps.refreshKey !== refreshKey
+  ) {
+    setPrevProps({ customerId, refreshKey });
+    setLoadedCustomerId(customerId);
     setCustomerIdInput(String(customerId));
   }
 
   const load = useCallback(
     async (targetCustomerId: number, status: "" | TransferStatus) => {
+      const requestId = ++requestIdRef.current;
       setLoading(true);
       setError(null);
       try {
@@ -46,42 +53,45 @@ export function TransferList({ customerId, refreshKey }: TransferListProps) {
           targetCustomerId,
           status === "" ? undefined : status,
         );
+        if (requestId !== requestIdRef.current) return;
         setTransfers(data);
       } catch (err) {
+        if (requestId !== requestIdRef.current) return;
         setTransfers([]);
         setError(
           errorMessage(err, "Something went wrong while loading transfers."),
         );
       } finally {
-        setLoading(false);
+        if (requestId === requestIdRef.current) {
+          setLoading(false);
+        }
       }
     },
     [],
   );
 
   useEffect(() => {
-    let active = true;
-    listTransfers(customerId, statusFilter === "" ? undefined : statusFilter)
-      .then((data) => {
-        if (!active) return;
-        setTransfers(data);
-        setError(null);
-      })
-      .catch((err: unknown) => {
-        if (!active) return;
-        setTransfers([]);
-        setError(
-          errorMessage(err, "Something went wrong while loading transfers."),
-        );
-      });
+    let cancelled = false;
+    const ref = requestIdRef;
+    void Promise.resolve().then(() => {
+      if (!cancelled) {
+        void load(loadedCustomerId, statusFilter);
+      }
+    });
     return () => {
-      active = false;
+      cancelled = true;
+      ref.current += 1;
     };
-  }, [customerId, refreshKey, statusFilter]);
+  }, [loadedCustomerId, statusFilter, refreshKey, load]);
 
   function handleFilterSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    void load(Number(customerIdInput), statusFilter);
+    const nextCustomerId = Number(customerIdInput);
+    if (nextCustomerId === loadedCustomerId) {
+      void load(nextCustomerId, statusFilter);
+    } else {
+      setLoadedCustomerId(nextCustomerId);
+    }
   }
 
   async function handleCancel(id: number) {
@@ -89,7 +99,7 @@ export function TransferList({ customerId, refreshKey }: TransferListProps) {
     setError(null);
     try {
       await cancelTransfer(id);
-      await load(Number(customerIdInput), statusFilter);
+      await load(loadedCustomerId, statusFilter);
     } catch (err) {
       setError(
         errorMessage(err, "Something went wrong while cancelling the transfer."),

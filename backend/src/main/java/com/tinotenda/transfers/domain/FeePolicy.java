@@ -16,10 +16,6 @@ public final class FeePolicy {
         return percentage.max(MIN_FEE);
     }
 
-    public BigDecimal totalFor(BigDecimal amount) {
-        return amount.add(feeFor(amount));
-    }
-
     private void requireValid(BigDecimal amount) {
         if (amount == null) {
             throw new InvalidTransferException("Amount is required");
