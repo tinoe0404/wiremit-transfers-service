@@ -25,3 +25,12 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-change-me}
     ports:
       - "8080:8080"
+
+  web:
+    build: ./web
+    depends_on:
+      - api
+    environment:
+      API_URL: http://api:8080
+    ports:
+      - "3000:3000"

@@ -4,17 +4,19 @@ A small transfers service where customers send USD to saved recipients (3% fee w
 
 ## Where I focused and why
 
-I focused on the backend and data. The database enforces the core rules itself, the API validates input and returns clear errors, and the tests run against a real PostgreSQL instance. Docker and CI are kept simple and working.
+I focused on the backend and DevOps. On the backend, the API validates input, enforces the fee and transfer rules, returns clear errors, and is covered by unit and integration tests against PostgreSQL. On the DevOps side, both the backend and frontend use non-root multi-stage Dockerfiles wired together in a single `docker compose up --build` command with database healthchecks, alongside a GitHub Actions CI pipeline that runs the test suite and builds the image on every push.
 
 ## How to start the service
 
-Docker must be running. The API listens on port 8080 and the database is not exposed on the host. Defaults work with no setup; optionally copy `.env.example` to `.env` to change settings.
+Docker must be running. One command starts the database (not exposed on the host), the API on port `8080`, and the web UI on port `3000`. Defaults work with no setup; optionally copy `.env.example` to `.env` to change settings.
 
 ```sh
 docker compose up --build
 ```
 
-In another terminal:
+Once running:
+- Open `http://localhost:3000` for the web UI.
+- Or check the API directly:
 
 ```sh
 curl localhost:8080/health
@@ -22,13 +24,11 @@ curl localhost:8080/health
 
 This returns `{"status":"ok"}`. Seed data loads only on first start; to reload it, run `docker compose down -v`.
 
-Optional web page (with the API running):
+To run the web UI outside Docker instead:
 
 ```sh
 cd web && cp .env.example .env.local && npm install && npm run dev
 ```
-
-Then open `http://localhost:3000`.
 
 ## How to run the tests
 
